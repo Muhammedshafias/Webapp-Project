@@ -52,8 +52,7 @@ jobs:
           script: |
             set -e
           
-            sudo docker network inspect taskmanager-network >/dev/null 2>&1 || \
-              sudo docker network create taskmanager-network
+            sudo docker network create taskmanager-network || true
           
             sudo docker pull muhammedshafias/backend-image:latest
             sudo docker pull muhammedshafias/frontend-image:latest
