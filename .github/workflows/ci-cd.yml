@@ -1,5 +1,4 @@
 
-
 name: Todo App CI-CD
 
 on:
@@ -51,23 +50,40 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: MONGO_URI
           script: |
+            set -e
+
+            # Create Docker network if it does not exist
+            sudo docker network inspect todoapp-network >/dev/null 2>&1 || \
+              sudo docker network create todoapp-network
+
+            # Pull latest images
             sudo docker pull muhammedshafias/backend-image:latest
             sudo docker pull muhammedshafias/frontend-image:latest
 
-            sudo docker rm -f todoapp-backendcontainer
-            sudo docker rm -f todoapp-frontendcontainer
+            # Remove old containers if they exist
+            sudo docker rm -f todoapp-backendcontainer || true
+            sudo docker rm -f todoapp-frontendcontainer || true
 
+            # Start backend
             sudo docker run -d \
               --name todoapp-backendcontainer \
+              --restart unless-stopped \
               --network todoapp-network \
               -p 5001:5000 \
               -e MONGO_URI="$MONGO_URI" \
               muhammedshafias/backend-image:latest
 
+            # Start frontend
             sudo docker run -d \
               --name todoapp-frontendcontainer \
+              --restart unless-stopped \
               --network todoapp-network \
               -p 80:80 \
-             muhammedshafias/frontend-image:latest
+              muhammedshafias/frontend-image:latest
 
-            sudo docker ps
+            # Verify deployment
+            sudo docker ps -a
+
+            # Test frontend
+            sleep 5
+            curl -f http://localhost:80
