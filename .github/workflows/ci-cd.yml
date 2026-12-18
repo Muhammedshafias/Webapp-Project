@@ -51,39 +51,31 @@ jobs:
           envs: MONGO_URI
           script: |
             set -e
-
-            # Create Docker network if it does not exist
-            sudo docker network inspect todoapp-network >/dev/null 2>&1 || \
-              sudo docker network create todoapp-network
-
-            # Pull latest images
+          
+            sudo docker network inspect taskmanager-network >/dev/null 2>&1 || \
+              sudo docker network create taskmanager-network
+          
             sudo docker pull muhammedshafias/backend-image:latest
             sudo docker pull muhammedshafias/frontend-image:latest
-
-            # Remove old containers if they exist
+          
             sudo docker rm -f todoapp-backendcontainer || true
             sudo docker rm -f todoapp-frontendcontainer || true
-
-            # Start backend
+          
             sudo docker run -d \
               --name todoapp-backendcontainer \
               --restart unless-stopped \
-              --network todoapp-network \
+              --network taskmanager-network \
               -p 5001:5000 \
               -e MONGO_URI="$MONGO_URI" \
               muhammedshafias/backend-image:latest
-
-            # Start frontend
+          
             sudo docker run -d \
               --name todoapp-frontendcontainer \
               --restart unless-stopped \
-              --network todoapp-network \
+              --network taskmanager-network \
               -p 80:80 \
               muhammedshafias/frontend-image:latest
-
-            # Verify deployment
-            sudo docker ps -a
-
-            # Test frontend
-            sleep 5
-            curl -f http://localhost:80
+          
+            sudo docker ps
+                      sleep 5
+                      curl -f http://localhost:80
